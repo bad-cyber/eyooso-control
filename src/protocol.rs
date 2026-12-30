@@ -1,4 +1,5 @@
 use crate::i18n::Lang;
+use crate::keymap::format_hid_shortcut;
 use crate::sensor::{dpi_to_sensor, sensor_to_dpi};
 use hidapi::{HidApi, HidDevice};
 use serde::{Deserialize, Serialize};
@@ -110,6 +111,7 @@ pub enum ButtonAction {
     KeyEsc,
     KeyF5,
     KeyF11,
+    CustomKey { mods: u8, key: u8 },
     Disabled,
     CustomRaw([u8; 3]),
 }
@@ -128,7 +130,6 @@ impl ButtonAction {
             Self::VolumeUp => [0x02, 0x02, 0x00],
             Self::VolumeDown => [0x02, 0x03, 0x00],
             Self::PlayPause => [0x02, 0x01, 0x00],
-            // Клавиатурные шорткаты Compx CX52850P: [0x05, HID_MODIFIER, HID_KEY]
             Self::KeyCtrlC => [0x05, 0x01, 0x06],
             Self::KeyCtrlV => [0x05, 0x01, 0x19],
             Self::KeyCtrlZ => [0x05, 0x01, 0x1D],
@@ -139,6 +140,7 @@ impl ButtonAction {
             Self::KeyEsc => [0x05, 0x00, 0x29],
             Self::KeyF5 => [0x05, 0x00, 0x3E],
             Self::KeyF11 => [0x05, 0x00, 0x44],
+            Self::CustomKey { mods, key } => [0x05, mods, key],
             Self::Disabled => [0x00, 0x00, 0x00],
             Self::CustomRaw(raw) => raw,
         }
@@ -168,52 +170,59 @@ impl ButtonAction {
             [0x05, 0x00, 0x29] => Self::KeyEsc,
             [0x05, 0x00, 0x3E] => Self::KeyF5,
             [0x05, 0x00, 0x44] => Self::KeyF11,
+            [0x05, mods, key] => Self::CustomKey { mods, key },
             [0x00, 0x00, 0x00] => Self::Disabled,
             other => Self::CustomRaw(other),
         }
     }
 
-    pub fn label(self, lang: Lang) -> &'static str {
+    pub fn display_label(self, lang: Lang) -> String {
         match (self, lang) {
-            (Self::LeftClick, Lang::Ru) => "ЛКМ (Левый клик)",
-            (Self::RightClick, Lang::Ru) => "ПКМ (Правый клик)",
-            (Self::MiddleClick, Lang::Ru) => "СКМ (Колесо)",
-            (Self::Forward, Lang::Ru) => "Вперёд (Боковая 1)",
-            (Self::Back, Lang::Ru) => "Назад (Боковая 2)",
-            (Self::DpiCycle, Lang::Ru) => "Переключение DPI",
-            (Self::DpiPlus, Lang::Ru) => "DPI +",
-            (Self::DpiMinus, Lang::Ru) => "DPI -",
-            (Self::TripleFire, Lang::Ru) => "Тройной клик (Fire)",
-            (Self::VolumeUp, Lang::Ru) => "Громкость +",
-            (Self::VolumeDown, Lang::Ru) => "Громкость -",
-            (Self::PlayPause, Lang::Ru) => "Пауза / Воспр.",
-            (Self::KeyCtrlC, _) => "Клавиша: Ctrl + C",
-            (Self::KeyCtrlV, _) => "Клавиша: Ctrl + V",
-            (Self::KeyCtrlZ, _) => "Клавиша: Ctrl + Z",
-            (Self::KeyAltTab, _) => "Клавиша: Alt + Tab",
-            (Self::KeyWinD, _) => "Клавиша: Super + D",
-            (Self::KeySpace, Lang::Ru) => "Клавиша: Пробел",
-            (Self::KeyEnter, _) => "Клавиша: Enter",
-            (Self::KeyEsc, _) => "Клавиша: Esc",
-            (Self::KeyF5, _) => "Клавиша: F5",
-            (Self::KeyF11, _) => "Клавиша: F11",
-            (Self::Disabled, Lang::Ru) => "Отключена",
-            (Self::CustomRaw(_), Lang::Ru) => "Режим подсветки / Профиль",
-            (Self::LeftClick, Lang::En) => "Left Click",
-            (Self::RightClick, Lang::En) => "Right Click",
-            (Self::MiddleClick, Lang::En) => "Middle Click",
-            (Self::Forward, Lang::En) => "Forward (Side 1)",
-            (Self::Back, Lang::En) => "Back (Side 2)",
-            (Self::DpiCycle, Lang::En) => "DPI Cycle",
-            (Self::DpiPlus, Lang::En) => "DPI +",
-            (Self::DpiMinus, Lang::En) => "DPI -",
-            (Self::TripleFire, Lang::En) => "Triple Click (Fire)",
-            (Self::VolumeUp, Lang::En) => "Volume Up",
-            (Self::VolumeDown, Lang::En) => "Volume Down",
-            (Self::PlayPause, Lang::En) => "Play / Pause",
-            (Self::KeySpace, Lang::En) => "Key: Space",
-            (Self::Disabled, Lang::En) => "Disabled",
-            (Self::CustomRaw(_), Lang::En) => "LED Mode / Profile",
+            (Self::CustomKey { mods, key }, Lang::Ru) => {
+                format!("Клавиша: {}", format_hid_shortcut(mods, key))
+            }
+            (Self::CustomKey { mods, key }, Lang::En) => {
+                format!("Key: {}", format_hid_shortcut(mods, key))
+            }
+            (Self::LeftClick, Lang::Ru) => "ЛКМ (Левый клик)".into(),
+            (Self::RightClick, Lang::Ru) => "ПКМ (Правый клик)".into(),
+            (Self::MiddleClick, Lang::Ru) => "СКМ (Колесо)".into(),
+            (Self::Forward, Lang::Ru) => "Вперёд (Боковая 1)".into(),
+            (Self::Back, Lang::Ru) => "Назад (Боковая 2)".into(),
+            (Self::DpiCycle, Lang::Ru) => "Переключение DPI".into(),
+            (Self::DpiPlus, Lang::Ru) => "DPI +".into(),
+            (Self::DpiMinus, Lang::Ru) => "DPI -".into(),
+            (Self::TripleFire, Lang::Ru) => "Тройной клик (Fire)".into(),
+            (Self::VolumeUp, Lang::Ru) => "Громкость +".into(),
+            (Self::VolumeDown, Lang::Ru) => "Громкость -".into(),
+            (Self::PlayPause, Lang::Ru) => "Пауза / Воспр.".into(),
+            (Self::KeyCtrlC, _) => "Клавиша: Ctrl + C".into(),
+            (Self::KeyCtrlV, _) => "Клавиша: Ctrl + V".into(),
+            (Self::KeyCtrlZ, _) => "Клавиша: Ctrl + Z".into(),
+            (Self::KeyAltTab, _) => "Клавиша: Alt + Tab".into(),
+            (Self::KeyWinD, _) => "Клавиша: Super + D".into(),
+            (Self::KeySpace, Lang::Ru) => "Клавиша: Пробел".into(),
+            (Self::KeyEnter, _) => "Клавиша: Enter".into(),
+            (Self::KeyEsc, _) => "Клавиша: Esc".into(),
+            (Self::KeyF5, _) => "Клавиша: F5".into(),
+            (Self::KeyF11, _) => "Клавиша: F11".into(),
+            (Self::Disabled, Lang::Ru) => "Отключена".into(),
+            (Self::CustomRaw(_), Lang::Ru) => "Режим подсветки / Профиль".into(),
+            (Self::LeftClick, Lang::En) => "Left Click".into(),
+            (Self::RightClick, Lang::En) => "Right Click".into(),
+            (Self::MiddleClick, Lang::En) => "Middle Click".into(),
+            (Self::Forward, Lang::En) => "Forward (Side 1)".into(),
+            (Self::Back, Lang::En) => "Back (Side 2)".into(),
+            (Self::DpiCycle, Lang::En) => "DPI Cycle".into(),
+            (Self::DpiPlus, Lang::En) => "DPI +".into(),
+            (Self::DpiMinus, Lang::En) => "DPI -".into(),
+            (Self::TripleFire, Lang::En) => "Triple Click (Fire)".into(),
+            (Self::VolumeUp, Lang::En) => "Volume Up".into(),
+            (Self::VolumeDown, Lang::En) => "Volume Down".into(),
+            (Self::PlayPause, Lang::En) => "Play / Pause".into(),
+            (Self::KeySpace, Lang::En) => "Key: Space".into(),
+            (Self::Disabled, Lang::En) => "Disabled".into(),
+            (Self::CustomRaw(_), Lang::En) => "LED Mode / Profile".into(),
         }
     }
 }
@@ -224,13 +233,21 @@ pub struct DpiStage {
     pub color: [u8; 3],
 }
 
-fn default_eeprom() -> [u8; 160] { [0u8; 160] }
+fn default_eeprom() -> [u8; 160] {
+    [0u8; 160]
+}
+
+fn default_debounce() -> u8 {
+    8
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct MouseConfig {
     pub polling_rate: PollingRate,
     pub active_dpi_idx: usize,
     pub active_dpi_count: usize,
+    #[serde(default = "default_debounce")]
+    pub debounce_ms: u8,
     pub stages: [DpiStage; 8],
     pub light_mode: LightMode,
     pub light_brightness: u8,
@@ -247,6 +264,7 @@ impl Default for MouseConfig {
             polling_rate: PollingRate::Hz250,
             active_dpi_idx: 0,
             active_dpi_count: 6,
+            debounce_ms: 8,
             stages: [
                 DpiStage { dpi: 800, color: [255, 0, 0] },
                 DpiStage { dpi: 1700, color: [0, 0, 255] },
@@ -315,18 +333,21 @@ impl MouseConnection {
         Ok(Self { device, is_wireless })
     }
 
-    pub fn read_battery(&self) -> Result<u8, String> {
+    /// Быстрый опрос телеметрии (Report ID 0x06): возвращает (активный_слот_DPI, процент_заряда)
+    pub fn read_live_status(&self) -> Result<(usize, u8), String> {
         let mut buf = [0u8; 16];
         buf[0] = 0x06;
         let n = self
             .device
             .get_feature_report(&mut buf)
-            .map_err(|e| format!("Battery read error: {e}"))?;
+            .map_err(|e| format!("Telemetry read error: {e}"))?;
 
         if n < 8 {
             return Err("Incomplete telemetry report".into());
         }
-        Ok(buf[6].min(100))
+        let active_dpi = (buf[5] as usize).min(7);
+        let battery_pct = buf[6].min(100);
+        Ok((active_dpi, battery_pct))
     }
 
     fn read_flash_chunk(&self, addr: u16, len: u8) -> Result<[u8; 10], String> {
@@ -342,10 +363,12 @@ impl MouseConnection {
             .send_feature_report(&cmd)
             .map_err(|e| format!("Read request error: {e}"))?;
 
+        let _ = self.device.send_feature_report(&cmd);
+        thread::sleep(Duration::from_millis(15));
         let mut resp = [0u8; 17];
         let n = self
             .device
-            .read_timeout(&mut resp, 200)
+            .read_timeout(&mut resp, 250)
             .map_err(|e| format!("HID read error: {e}"))?;
 
         if n < 17 || resp[0] != 0x09 {
@@ -388,6 +411,11 @@ impl MouseConnection {
         cfg.polling_rate = PollingRate::from_byte(eeprom[0x00]);
         cfg.active_dpi_count = (eeprom[0x02] as usize).clamp(1, 8);
         cfg.active_dpi_idx = (eeprom[0x04] as usize).min(cfg.active_dpi_count - 1);
+        cfg.debounce_ms = if eeprom[0x06] >= 2 && eeprom[0x06] <= 25 {
+            eeprom[0x06]
+        } else {
+            8
+        };
 
         for i in 0..8 {
             let base = 0x0C + i * 4;
@@ -424,6 +452,10 @@ impl MouseConnection {
         let active_idx = (cfg.active_dpi_idx as u8).min(count - 1);
         eeprom[0x04] = active_idx;
         eeprom[0x05] = block_checksum(&[active_idx]);
+
+        let deb = cfg.debounce_ms.clamp(2, 20);
+        eeprom[0x06] = deb;
+        eeprom[0x07] = block_checksum(&[deb]);
 
         for i in 0..8 {
             let (reg, x2) = dpi_to_sensor(cfg.stages[i].dpi);

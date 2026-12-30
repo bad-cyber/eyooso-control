@@ -78,7 +78,7 @@ pub fn compute_live_rgb(cfg: &MouseConfig, time: f64) -> Color32 {
     let speed = (cfg.light_speed.max(1) as f64) * 0.25;
 
     let [r, g, b] = match cfg.light_mode {
-        LightMode::Off => [0, 0, 0],
+        LightMode::Off => Default::default(),
         LightMode::Steady => cfg.light_color,
         LightMode::Breathing => {
             let pulse = (((time * speed * 1.5).sin() + 1.0) * 0.5) as f32;
@@ -133,7 +133,7 @@ pub fn draw_interactive_mouse(
     selected_btn: Option<usize>,
     lang: Lang,
 ) -> Option<usize> {
-    let desired_size = Vec2::new(178.0, 405.0);
+    let desired_size = Vec2::new(216.0, 395.0);
     let (rect, _) = ui.allocate_exact_size(desired_size, Sense::hover());
     let p = ui.painter_at(rect);
 
@@ -146,90 +146,53 @@ pub fn draw_interactive_mouse(
     let dpi_c = cfg.stages[cfg.active_dpi_idx.min(7)].color;
     let dpi_color = Color32::from_rgb(dpi_c[0], dpi_c[1], dpi_c[2]);
 
-    let cx = rect.center().x + 3.0;
-    let top = rect.top() + 8.0;
-
-    let outer_pts = vec![
-        Pos2::new(cx - 58.0, top + 12.0),
-        Pos2::new(cx, top + 5.0),
-        Pos2::new(cx + 60.0, top + 12.0),
-        Pos2::new(cx + 79.0, top + 78.0),
-        Pos2::new(cx + 77.0, top + 168.0),
-        Pos2::new(cx + 85.0, top + 258.0),
-        Pos2::new(cx + 64.0, top + 326.0),
-        Pos2::new(cx, top + 345.0),
-        Pos2::new(cx - 66.0, top + 324.0),
-        Pos2::new(cx - 81.0, top + 246.0),
-        Pos2::new(cx - 69.0, top + 165.0),
-        Pos2::new(cx - 78.0, top + 84.0),
-    ];
-    p.add(egui::Shape::convex_polygon(
-        outer_pts,
-        rgb_color.gamma_multiply(0.10),
-        Stroke::new(1.5_f32, rgb_color.gamma_multiply(0.45)),
-    ));
+    let cx = rect.center().x + 2.0;
+    let top = rect.top() + 14.0;
 
     let shell_pts = vec![
-        Pos2::new(cx - 55.0, top + 15.0),
-        Pos2::new(cx, top + 9.0),
-        Pos2::new(cx + 57.0, top + 15.0),
-        Pos2::new(cx + 75.0, top + 78.0),
-        Pos2::new(cx + 73.0, top + 168.0),
-        Pos2::new(cx + 81.0, top + 256.0),
-        Pos2::new(cx + 61.0, top + 321.0),
-        Pos2::new(cx, top + 339.0),
-        Pos2::new(cx - 63.0, top + 319.0),
-        Pos2::new(cx - 77.0, top + 245.0),
-        Pos2::new(cx - 65.0, top + 165.0),
-        Pos2::new(cx - 74.0, top + 84.0),
+        Pos2::new(cx - 62.0, top + 14.0),
+        Pos2::new(cx, top + 7.0),
+        Pos2::new(cx + 64.0, top + 14.0),
+        Pos2::new(cx + 85.0, top + 74.0),
+        Pos2::new(cx + 82.0, top + 156.0),
+        Pos2::new(cx + 90.0, top + 236.0),
+        Pos2::new(cx + 66.0, top + 296.0),
+        Pos2::new(cx, top + 314.0),
+        Pos2::new(cx - 68.0, top + 294.0),
+        Pos2::new(cx - 86.0, top + 228.0),
+        Pos2::new(cx - 74.0, top + 154.0),
+        Pos2::new(cx - 83.0, top + 78.0),
     ];
     p.add(egui::Shape::convex_polygon(
         shell_pts,
-        Color32::from_rgb(24, 28, 38),
-        Stroke::new(1.5_f32, Color32::from_rgb(60, 68, 90)),
-    ));
-
-    let palm_pts = vec![
-        Pos2::new(cx - 56.0, top + 114.0),
-        Pos2::new(cx - 16.0, top + 178.0),
-        Pos2::new(cx + 16.0, top + 178.0),
-        Pos2::new(cx + 64.0, top + 114.0),
-        Pos2::new(cx + 72.0, top + 248.0),
-        Pos2::new(cx + 52.0, top + 310.0),
-        Pos2::new(cx, top + 326.0),
-        Pos2::new(cx - 54.0, top + 308.0),
-        Pos2::new(cx - 68.0, top + 242.0),
-    ];
-    p.add(egui::Shape::convex_polygon(
-        palm_pts,
-        Color32::from_rgb(29, 34, 46),
-        Stroke::new(1.0_f32, Color32::from_rgb(44, 50, 68)),
+        Color32::from_rgb(23, 27, 37),
+        Stroke::new(1.6_f32, Color32::from_rgb(62, 70, 92)),
     ));
 
     let left_led = vec![
-        Pos2::new(cx - 67.0, top + 88.0),
-        Pos2::new(cx - 61.0, top + 165.0),
-        Pos2::new(cx - 72.0, top + 245.0),
-        Pos2::new(cx - 57.0, top + 312.0),
+        Pos2::new(cx - 75.0, top + 82.0),
+        Pos2::new(cx - 68.0, top + 154.0),
+        Pos2::new(cx - 80.0, top + 228.0),
+        Pos2::new(cx - 63.0, top + 288.0),
     ];
     let right_led = vec![
-        Pos2::new(cx + 69.0, top + 86.0),
-        Pos2::new(cx + 67.0, top + 168.0),
-        Pos2::new(cx + 75.0, top + 252.0),
-        Pos2::new(cx + 56.0, top + 312.0),
+        Pos2::new(cx + 77.0, top + 80.0),
+        Pos2::new(cx + 75.0, top + 156.0),
+        Pos2::new(cx + 83.0, top + 232.0),
+        Pos2::new(cx + 61.0, top + 288.0),
     ];
-    p.add(egui::Shape::line(left_led, Stroke::new(2.2_f32, rgb_color)));
-    p.add(egui::Shape::line(right_led, Stroke::new(2.2_f32, rgb_color)));
+    p.add(egui::Shape::line(left_led, Stroke::new(2.4_f32, rgb_color)));
+    p.add(egui::Shape::line(right_led, Stroke::new(2.4_f32, rgb_color)));
 
     let island = vec![
-        Pos2::new(cx - 16.0, top + 14.0),
-        Pos2::new(cx + 16.0, top + 14.0),
-        Pos2::new(cx + 14.0, top + 174.0),
-        Pos2::new(cx - 14.0, top + 174.0),
+        Pos2::new(cx - 17.0, top + 14.0),
+        Pos2::new(cx + 17.0, top + 14.0),
+        Pos2::new(cx + 15.0, top + 166.0),
+        Pos2::new(cx - 15.0, top + 166.0),
     ];
     p.add(egui::Shape::convex_polygon(
         island,
-        Color32::from_rgb(14, 16, 23),
+        Color32::from_rgb(13, 15, 22),
         Stroke::new(1.0_f32, Color32::from_rgb(48, 55, 74)),
     ));
     let buttons = vec![
@@ -238,110 +201,110 @@ pub fn draw_interactive_mouse(
             short_label: "ЛКМ",
             full_name: "1. Левая кнопка (ЛКМ)",
             pts: vec![
-                Pos2::new(cx - 50.0, top + 19.0),
-                Pos2::new(cx - 18.0, top + 15.0),
-                Pos2::new(cx - 17.0, top + 114.0),
-                Pos2::new(cx - 56.0, top + 106.0),
-                Pos2::new(cx - 54.0, top + 76.0),
+                Pos2::new(cx - 57.0, top + 18.0),
+                Pos2::new(cx - 19.0, top + 15.0),
+                Pos2::new(cx - 18.0, top + 108.0),
+                Pos2::new(cx - 63.0, top + 100.0),
+                Pos2::new(cx - 60.0, top + 72.0),
             ],
-            label_pos: Pos2::new(cx - 36.0, top + 65.0),
+            label_pos: Pos2::new(cx - 40.0, top + 62.0),
         },
         PolyButton {
             eeprom_idx: 1,
             short_label: "ПКМ",
             full_name: "2. Правая кнопка (ПКМ)",
             pts: vec![
-                Pos2::new(cx + 18.0, top + 15.0),
-                Pos2::new(cx + 53.0, top + 19.0),
-                Pos2::new(cx + 69.0, top + 78.0),
-                Pos2::new(cx + 65.0, top + 106.0),
-                Pos2::new(cx + 17.0, top + 114.0),
+                Pos2::new(cx + 19.0, top + 15.0),
+                Pos2::new(cx + 59.0, top + 18.0),
+                Pos2::new(cx + 77.0, top + 74.0),
+                Pos2::new(cx + 73.0, top + 100.0),
+                Pos2::new(cx + 18.0, top + 108.0),
             ],
-            label_pos: Pos2::new(cx + 42.0, top + 65.0),
+            label_pos: Pos2::new(cx + 46.0, top + 62.0),
         },
         PolyButton {
             eeprom_idx: 2,
             short_label: "СКМ",
             full_name: "3. Колесо прокрутки (СКМ)",
             pts: vec![
-                Pos2::new(cx - 9.0, top + 24.0),
-                Pos2::new(cx + 9.0, top + 24.0),
-                Pos2::new(cx + 9.0, top + 68.0),
-                Pos2::new(cx - 9.0, top + 68.0),
+                Pos2::new(cx - 10.0, top + 22.0),
+                Pos2::new(cx + 10.0, top + 22.0),
+                Pos2::new(cx + 10.0, top + 64.0),
+                Pos2::new(cx - 10.0, top + 64.0),
             ],
-            label_pos: Pos2::new(cx, top + 46.0),
+            label_pos: Pos2::new(cx, top + 43.0),
         },
         PolyButton {
             eeprom_idx: 6,
             short_label: "DPI+",
             full_name: "7. Кнопка DPI+",
             pts: vec![
-                Pos2::new(cx - 11.0, top + 76.0),
-                Pos2::new(cx + 11.0, top + 76.0),
-                Pos2::new(cx + 11.0, top + 101.0),
-                Pos2::new(cx - 11.0, top + 101.0),
+                Pos2::new(cx - 11.0, top + 72.0),
+                Pos2::new(cx + 11.0, top + 72.0),
+                Pos2::new(cx + 11.0, top + 96.0),
+                Pos2::new(cx - 11.0, top + 96.0),
             ],
-            label_pos: Pos2::new(cx, top + 88.5),
+            label_pos: Pos2::new(cx, top + 84.0),
         },
         PolyButton {
             eeprom_idx: 7,
             short_label: "DPI-",
             full_name: "8. Кнопка DPI-",
             pts: vec![
-                Pos2::new(cx - 11.0, top + 107.0),
-                Pos2::new(cx + 11.0, top + 107.0),
-                Pos2::new(cx + 11.0, top + 132.0),
-                Pos2::new(cx - 11.0, top + 132.0),
+                Pos2::new(cx - 11.0, top + 102.0),
+                Pos2::new(cx + 11.0, top + 102.0),
+                Pos2::new(cx + 11.0, top + 126.0),
+                Pos2::new(cx - 11.0, top + 126.0),
             ],
-            label_pos: Pos2::new(cx, top + 119.5),
+            label_pos: Pos2::new(cx, top + 114.0),
         },
         PolyButton {
             eeprom_idx: 9,
             short_label: "Доп",
             full_name: "9. Нижняя кнопка (за DPI-)",
             pts: vec![
-                Pos2::new(cx - 10.0, top + 138.0),
-                Pos2::new(cx + 10.0, top + 138.0),
-                Pos2::new(cx + 10.0, top + 163.0),
-                Pos2::new(cx - 10.0, top + 163.0),
+                Pos2::new(cx - 11.0, top + 132.0),
+                Pos2::new(cx + 11.0, top + 132.0),
+                Pos2::new(cx + 11.0, top + 156.0),
+                Pos2::new(cx - 11.0, top + 156.0),
             ],
-            label_pos: Pos2::new(cx, top + 150.5),
+            label_pos: Pos2::new(cx, top + 144.0),
         },
         PolyButton {
             eeprom_idx: 8,
-            short_label: "Fire",
+            short_label: "F",
             full_name: "6. Кнопка тройного клика (у ЛКМ)",
             pts: vec![
-                Pos2::new(cx - 63.0, top + 24.0),
-                Pos2::new(cx - 53.0, top + 21.0),
-                Pos2::new(cx - 57.0, top + 74.0),
-                Pos2::new(cx - 70.0, top + 76.0),
+                Pos2::new(cx - 70.0, top + 22.0),
+                Pos2::new(cx - 59.0, top + 19.0),
+                Pos2::new(cx - 63.0, top + 70.0),
+                Pos2::new(cx - 77.0, top + 72.0),
             ],
-            label_pos: Pos2::new(cx - 61.0, top + 49.0),
+            label_pos: Pos2::new(cx - 67.0, top + 46.0),
         },
         PolyButton {
             eeprom_idx: 4,
-            short_label: "Бок 1",
+            short_label: "B1",
             full_name: "4. Боковая с пупырками (Вперёд)",
             pts: vec![
-                Pos2::new(cx - 70.0, top + 116.0),
-                Pos2::new(cx - 57.0, top + 119.0),
-                Pos2::new(cx - 54.0, top + 166.0),
-                Pos2::new(cx - 64.0, top + 166.0),
+                Pos2::new(cx - 77.0, top + 110.0),
+                Pos2::new(cx - 64.0, top + 113.0),
+                Pos2::new(cx - 61.0, top + 156.0),
+                Pos2::new(cx - 72.0, top + 156.0),
             ],
-            label_pos: Pos2::new(cx - 62.0, top + 142.0),
+            label_pos: Pos2::new(cx - 68.0, top + 134.0),
         },
         PolyButton {
             eeprom_idx: 3,
-            short_label: "Бок 2",
+            short_label: "B2",
             full_name: "5. Боковая гладкая (Назад)",
             pts: vec![
-                Pos2::new(cx - 64.0, top + 172.0),
-                Pos2::new(cx - 54.0, top + 172.0),
-                Pos2::new(cx - 58.0, top + 220.0),
-                Pos2::new(cx - 70.0, top + 222.0),
+                Pos2::new(cx - 72.0, top + 162.0),
+                Pos2::new(cx - 61.0, top + 162.0),
+                Pos2::new(cx - 65.0, top + 206.0),
+                Pos2::new(cx - 78.0, top + 208.0),
             ],
-            label_pos: Pos2::new(cx - 62.0, top + 197.0),
+            label_pos: Pos2::new(cx - 69.0, top + 185.0),
         },
     ];
     let mut clicked = None;
@@ -377,7 +340,7 @@ pub fn draw_interactive_mouse(
         p.add(egui::Shape::convex_polygon(btn.pts, fill, border));
 
         if btn.eeprom_idx == 2 {
-            for dy in [-13.0_f32, -6.5, 0.0, 6.5, 13.0] {
+            for dy in [-12.0_f32, -6.0, 0.0, 6.0, 12.0] {
                 p.line_segment(
                     [
                         Pos2::new(cx - 6.0, btn.label_pos.y + dy),
@@ -388,7 +351,7 @@ pub fn draw_interactive_mouse(
             }
         } else if btn.eeprom_idx == 4 {
             for row in [-10.0_f32, 0.0, 10.0] {
-                for col in [-2.5_f32, 2.5] {
+                for col in [-2.2_f32, 2.2] {
                     p.circle_filled(
                         Pos2::new(btn.label_pos.x + col, btn.label_pos.y + row),
                         1.1,
@@ -396,30 +359,37 @@ pub fn draw_interactive_mouse(
                     );
                 }
             }
+        } else if btn.eeprom_idx == 3 {
+            p.line_segment(
+                [
+                    Pos2::new(btn.label_pos.x, btn.label_pos.y - 9.0),
+                    Pos2::new(btn.label_pos.x, btn.label_pos.y + 9.0),
+                ],
+                Stroke::new(1.6_f32, Color32::from_rgb(165, 175, 200)),
+            );
         } else {
-            let font_size = if btn.short_label.len() > 3 { 8.5 } else { 9.5 };
             p.text(
                 btn.label_pos,
                 egui::Align2::CENTER_CENTER,
                 btn.short_label,
-                egui::FontId::proportional(font_size),
+                egui::FontId::proportional(9.5),
                 Color32::from_rgb(230, 236, 248),
             );
         }
 
-        resp.on_hover_text(format!("{}: {}", btn.full_name, cfg.buttons[btn.eeprom_idx].label(lang)));
+        resp.on_hover_text(format!("{}: {}", btn.full_name, cfg.buttons[btn.eeprom_idx].display_label(lang)));
     }
 
     p.text(
-        Pos2::new(cx, top + 275.0),
+        Pos2::new(cx, top + 252.0),
         egui::Align2::CENTER_CENTER,
         "E-YOOSO",
-        egui::FontId::proportional(11.0),
-        rgb_color.gamma_multiply(0.9),
+        egui::FontId::proportional(11.5),
+        Color32::from_rgb(160, 170, 195),
     );
 
     let active_dpi = cfg.stages[cfg.active_dpi_idx.min(7)].dpi;
-    let badge_rect = Rect::from_center_size(Pos2::new(cx - 2.0, rect.bottom() - 16.0), Vec2::new(150.0, 24.0));
+    let badge_rect = Rect::from_center_size(Pos2::new(cx - 2.0, rect.bottom() - 16.0), Vec2::new(168.0, 24.0));
     p.rect_filled(badge_rect, Rounding::same(8.0), Color32::from_rgb(22, 26, 36));
     p.rect_stroke(badge_rect, Rounding::same(8.0), Stroke::new(1.2_f32, dpi_color));
     p.text(
