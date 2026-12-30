@@ -16,7 +16,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libudev-dev libhidapi-dev pkg-config libxkbcommon-dev libwayland-dev libgl1-mesa-dev libgtk-3-dev libayatana-appindicator3-dev wget file
+          sudo apt-get install -y libudev-dev libhidapi-dev pkg-config libxkbcommon-dev libwayland-dev libgl1-mesa-dev libgtk-3-dev libayatana-appindicator3-dev libxdo-dev wget file
       - name: Build release binary
         run: cargo build --release
       - name: Package AppImage
