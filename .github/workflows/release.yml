@@ -44,7 +44,7 @@ jobs:
           exec "${HERE}/usr/bin/eyooso-control" "$@"
           INNER
           chmod +x AppDir/AppRun
-          wget -qO appimagetool https://github.com
+          wget -qO appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
           chmod +x appimagetool
           ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir E-YOOSO-X11-Control-x86_64.AppImage
       - uses: softprops/action-gh-release@v2
