@@ -1,0 +1,64 @@
+name: Release Build
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libhidapi-dev pkg-config libxkbcommon-dev libwayland-dev libgl1-mesa-dev wget file
+      - name: Build release binary
+        run: cargo build --release
+      - name: Package AppImage
+        run: |
+          mkdir -p AppDir/usr/bin AppDir/usr/lib
+          cp target/release/eyooso-control AppDir/usr/bin/
+          cp -L /usr/lib/x86_64-linux-gnu/libhidapi-hidraw.so.0 AppDir/usr/lib/
+          cat << 'INNER' > AppDir/eyooso-control.svg
+          <svg xmlns="http://w3.org" viewBox="0 0 64 64">
+            <rect x="16" y="6" width="32" height="52" rx="16" fill="#181c26" stroke="#00dcff" stroke-width="3"/>
+          </svg>
+          INNER
+          cat << 'INNER' > AppDir/eyooso-control.desktop
+          [Desktop Entry]
+          Name=E-YOOSO X-11 Control
+          Exec=eyooso-control
+          Icon=eyooso-control
+          Type=Application
+          Categories=Utility;
+          INNER
+          cat << 'INNER' > AppDir/AppRun
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "${0}")")"
+          export LD_LIBRARY_PATH="${HERE}/usr/lib:${LD_LIBRARY_PATH}"
+          exec "${HERE}/usr/bin/eyooso-control" "$@"
+          INNER
+          chmod +x AppDir/AppRun
+          wget -qO appimagetool https://github.com
+          chmod +x appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir E-YOOSO-X11-Control-x86_64.AppImage
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: E-YOOSO-X11-Control-x86_64.AppImage
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Windows exe
+        run: cargo build --release
+      - name: Rename binary
+        run: Copy-Item target\release\eyooso-control.exe E-YOOSO-X11-Control.exe
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: E-YOOSO-X11-Control.exe
